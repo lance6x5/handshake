@@ -1,0 +1,151 @@
+<!-- Handshake · © 2026 Silverlight DevTech. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#4339C9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E0E17" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="See the Bluetooth and USB devices you choose: names, services, characteristics and IDs. Runs on this device only.">
+  <title>Handshake · Bluetooth and USB inspector</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="2" y="2" width="44" height="44" rx="14" class="mark-bg"/>
+        <path d="M14 18h20M14 30h20" class="mark-line"/>
+        <circle cx="14" cy="18" r="4" class="mark-dot"/>
+        <circle cx="34" cy="30" r="4" class="mark-dot"/>
+      </svg>
+      <div>
+        <h1>Handshake</h1>
+        <p class="tagline">See the Bluetooth and USB devices you choose</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="chip" id="sound-toggle" aria-pressed="false">
+        <span class="chip-dot" aria-hidden="true"></span>Sound <span id="sound-state">off</span>
+      </button>
+      <button type="button" class="chip" id="theme-toggle">Theme: <span id="theme-state">system</span></button>
+    </div>
+  </header>
+
+  <section class="support" aria-labelledby="support-heading">
+    <h2 id="support-heading" class="visually-hidden">Browser support</h2>
+    <ul class="pill-strip" id="support-strip"></ul>
+    <p class="browser-line" id="browser-line"></p>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-bluetooth" aria-controls="panel-bluetooth" aria-selected="true">Bluetooth</button>
+    <button type="button" role="tab" id="tab-usb" aria-controls="panel-usb" aria-selected="false" tabindex="-1">USB</button>
+    <button type="button" role="tab" id="tab-serial" aria-controls="panel-serial" aria-selected="false" tabindex="-1">Serial</button>
+    <button type="button" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" tabindex="-1">Session log</button>
+    <button type="button" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1">Browser support</button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section class="panel" id="panel-bluetooth" role="tabpanel" aria-labelledby="tab-bluetooth">
+      <div class="card intro">
+        <h2>Bluetooth</h2>
+        <p>Press the button and the browser opens its own chooser. This page only sees the device you pick. Connecting is always your choice.</p>
+        <p class="muted small" id="bt-avail"></p>
+      </div>
+
+      <div class="card chooser">
+        <fieldset class="mode">
+          <legend>Which devices the chooser shows</legend>
+          <label class="option"><input type="radio" name="bt-mode" value="all" checked> All nearby devices</label>
+          <label class="option"><input type="radio" name="bt-mode" value="filter"> Only devices with the services listed below</label>
+        </fieldset>
+        <div class="field">
+          <label for="bt-extra">Extra service UUIDs (optional)</label>
+          <input id="bt-extra" type="text" autocomplete="off" spellcheck="false" placeholder="for example 180D, or a full UUID">
+          <p class="hint">Separate several with commas. A service that isn't listed can't be read after connecting.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="bt-choose">Choose a Bluetooth device</button>
+          <button type="button" class="btn ghost" id="bt-sample">Show a sample</button>
+        </div>
+        <div class="radar" id="bt-radar" hidden aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+        <p class="status" id="bt-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div id="bt-result" class="result" hidden></div>
+      <div class="empty" id="bt-empty">
+        <p>Nothing chosen yet. Choose a device above, or show the sample to see what a result looks like.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-usb" role="tabpanel" aria-labelledby="tab-usb" hidden>
+      <div class="card intro">
+        <h2>USB</h2>
+        <p>Choose a USB device to read its IDs, class, names and configurations. The device is read without being opened.</p>
+      </div>
+      <div class="card chooser">
+        <div class="actions">
+          <button type="button" class="btn primary" id="usb-choose">Choose a USB device</button>
+          <button type="button" class="btn ghost" id="usb-list">Show paired devices</button>
+        </div>
+        <p class="status" id="usb-status" role="status" aria-live="polite"></p>
+        <ul class="paired" id="usb-paired"></ul>
+      </div>
+      <div id="usb-result" class="result" hidden></div>
+      <div class="empty" id="usb-empty">
+        <p>No USB device chosen yet. Choose one above, or show the devices you have paired before.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-serial" role="tabpanel" aria-labelledby="tab-serial" hidden>
+      <div class="card intro">
+        <h2>Serial (optional)</h2>
+        <p>Lists the USB IDs of a serial port. The port is never opened.</p>
+        <p class="muted small" id="serial-note"></p>
+      </div>
+      <div class="card chooser">
+        <div class="actions">
+          <button type="button" class="btn primary" id="serial-choose">Choose a serial port</button>
+        </div>
+        <p class="status" id="serial-status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="serial-result" class="result" hidden></div>
+    </section>
+
+    <section class="panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log" hidden>
+      <div class="card intro">
+        <h2>Session log</h2>
+        <p>Every choice, connection and reading is recorded here, and kept on this computer until you clear it. Export it as JSON to keep a record.</p>
+        <p class="muted small" id="log-count"></p>
+      </div>
+      <div class="actions log-actions">
+        <button type="button" class="btn primary" id="log-export">Export as JSON</button>
+        <button type="button" class="btn ghost" id="log-clear">Clear log</button>
+      </div>
+      <p class="status" id="log-status" role="status" aria-live="polite"></p>
+      <div class="empty" id="log-empty" hidden>
+        <p>Nothing yet. Choose a device on the Bluetooth or USB tab and the steps will appear here.</p>
+      </div>
+      <ol class="log-list" id="log-list"></ol>
+    </section>
+
+    <section class="panel" id="panel-support" role="tabpanel" aria-labelledby="tab-support" hidden>
+      <div id="support-body"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p id="app-version"></p>
+    <p class="small muted">Everything stays on this device. The page makes no network requests and only sees devices you pick.</p>
+  </footer>
+</body>
+</html>

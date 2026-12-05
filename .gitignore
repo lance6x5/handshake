@@ -1,0 +1,5 @@
+dist/
+.cert/
+.chrome-profile*/
+*-test-*/
+node_modules/

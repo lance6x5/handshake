@@ -1,0 +1,14 @@
+{
+  "name": "Handshake",
+  "short_name": "Handshake",
+  "description": "See the Bluetooth and USB devices you choose. Runs on this device only.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5fb",
+  "theme_color": "#4339C9",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
