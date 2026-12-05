@@ -3,4 +3,4 @@
 // Must equal package.json's version and sw.js's VERSION. tests/unit/version.test.js checks this.
 
 export const APP_NAME = "Handshake";
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "0.1.1";

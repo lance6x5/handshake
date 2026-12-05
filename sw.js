@@ -3,7 +3,7 @@
 // falling back to the cache. Every URL is relative to this file, so the app
 // works at the root of a site or under a sub-folder such as /handshake/.
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const CACHE = `handshake-${VERSION}`;
 const SHELL = [
   "./",
