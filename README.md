@@ -35,6 +35,7 @@ Everything stays on the device. The app has no server and makes no network reque
 ## Files
 
 - `index.html`, `styles.css`: the page.
+- `fonts/`: the Exo and Roboto Mono typefaces (SIL Open Font License, see THIRD-PARTY-NOTICES.md).
 - `src/app.js`: wiring. `src/bluetooth.js`, `src/usb.js`, `src/serial.js`: browser adapters.
 - `src/lib/`: pure logic (UUIDs, names, formats, capability rules, the connection state machine, the session log, motion helpers), all covered by unit tests.
 - `src/data/bluetooth-numbers.js`: Bluetooth SIG assigned numbers, converted from the public list (see THIRD-PARTY-NOTICES.md).

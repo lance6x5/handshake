@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#4339C9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0E0E17" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#E4EEF8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#050B18" media="(prefers-color-scheme: dark)">
   <meta name="description" content="See the Bluetooth and USB devices you choose: names, services, characteristics and IDs. Runs on this device only.">
   <title>Handshake · Bluetooth and USB inspector</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -17,122 +17,184 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
-  <div class="aurora" aria-hidden="true"></div>
 
   <header class="site-header">
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="2" y="2" width="44" height="44" rx="14" class="mark-bg"/>
-        <path d="M14 18h20M14 30h20" class="mark-line"/>
-        <circle cx="14" cy="18" r="4" class="mark-dot"/>
-        <circle cx="34" cy="30" r="4" class="mark-dot"/>
+        <path class="mark-frame" d="M11 2h26l9 9v26l-9 9H11l-9-9V11z"/>
+        <path class="mark-tick" d="M24 2v5M24 41v5M2 24h4M42 24h4"/>
+        <path class="mark-link" d="M18 24h12"/>
+        <rect class="mark-node" x="10" y="20" width="8" height="8"/>
+        <rect class="mark-node" x="30" y="20" width="8" height="8"/>
       </svg>
-      <div>
+      <div class="brand-text">
+        <p class="kicker" aria-hidden="true">Device inspector · Local unit</p>
         <h1>Handshake</h1>
         <p class="tagline">See the Bluetooth and USB devices you choose</p>
       </div>
     </div>
     <div class="header-actions">
       <button type="button" class="chip" id="sound-toggle" aria-pressed="false">
-        <span class="chip-dot" aria-hidden="true"></span>Sound <span id="sound-state">off</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="icon-wave" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>
+        <span class="chip-label">Sound</span> <span class="chip-value" id="sound-state">off</span>
       </button>
-      <button type="button" class="chip" id="theme-toggle">Theme: <span id="theme-state">system</span></button>
+      <button type="button" class="chip" id="theme-toggle">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="icon-fill" d="M12 4a8 8 0 0 1 0 16z"/></svg>
+        <span class="chip-label">Theme</span> <span class="chip-value" id="theme-state">system</span>
+      </button>
     </div>
   </header>
 
   <section class="support" aria-labelledby="support-heading">
     <h2 id="support-heading" class="visually-hidden">Browser support</h2>
-    <ul class="pill-strip" id="support-strip"></ul>
-    <p class="browser-line" id="browser-line"></p>
+    <div class="statusbar">
+      <ul class="pill-strip" id="support-strip"></ul>
+      <p class="browser-line" id="browser-line"></p>
+    </div>
   </section>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
-    <button type="button" role="tab" id="tab-bluetooth" aria-controls="panel-bluetooth" aria-selected="true">Bluetooth</button>
-    <button type="button" role="tab" id="tab-usb" aria-controls="panel-usb" aria-selected="false" tabindex="-1">USB</button>
-    <button type="button" role="tab" id="tab-serial" aria-controls="panel-serial" aria-selected="false" tabindex="-1">Serial</button>
-    <button type="button" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" tabindex="-1">Session log</button>
-    <button type="button" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1">Browser support</button>
+    <button type="button" role="tab" id="tab-bluetooth" aria-controls="panel-bluetooth" aria-selected="true">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg><span>Bluetooth</span>
+    </button>
+    <button type="button" role="tab" id="tab-usb" aria-controls="panel-usb" aria-selected="false" tabindex="-1">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v14.5M9.5 5.5L12 3l2.5 2.5M12 14l-5-3V8.6M12 12l5-3V6.5"/><circle cx="7" cy="7.4" r="1.2"/><path d="M16 4.5h2v2h-2z"/><circle cx="12" cy="19.4" r="1.8"/></svg><span>USB</span>
+    </button>
+    <button type="button" role="tab" id="tab-serial" aria-controls="panel-serial" aria-selected="false" tabindex="-1">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-2.5 8h-13z"/><path d="M8 11h.01M12 11h.01M16 11h.01M10 13.5h.01M14 13.5h.01"/></svg><span>Serial</span>
+    </button>
+    <button type="button" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" tabindex="-1">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1.5M4 12h1.5M4 18h1.5"/></svg><span>Session log</span>
+    </button>
+    <button type="button" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg><span>Browser support</span>
+    </button>
   </nav>
 
   <main id="main" tabindex="-1">
     <section class="panel" id="panel-bluetooth" role="tabpanel" aria-labelledby="tab-bluetooth">
-      <div class="card intro">
-        <h2>Bluetooth</h2>
-        <p>Press the button and the browser opens its own chooser. This page only sees the device you pick. Connecting is always your choice.</p>
-        <p class="muted small" id="bt-avail"></p>
-      </div>
+      <div class="panel-grid">
+        <div class="console">
+          <div class="card intro">
+            <p class="kicker" aria-hidden="true">CH 01 · Low energy link</p>
+            <h2>Bluetooth</h2>
+            <p>Press the button and the browser opens its own chooser. This page only sees the device you pick. Connecting is always your choice.</p>
+            <p class="muted small readout-line" id="bt-avail"></p>
+          </div>
 
-      <div class="card chooser">
-        <fieldset class="mode">
-          <legend>Which devices the chooser shows</legend>
-          <label class="option"><input type="radio" name="bt-mode" value="all" checked> All nearby devices</label>
-          <label class="option"><input type="radio" name="bt-mode" value="filter"> Only devices with the services listed below</label>
-        </fieldset>
-        <div class="field">
-          <label for="bt-extra">Extra service UUIDs (optional)</label>
-          <input id="bt-extra" type="text" autocomplete="off" spellcheck="false" placeholder="for example 180D, or a full UUID">
-          <p class="hint">Separate several with commas. A service that isn't listed can't be read after connecting.</p>
+          <div class="card chooser">
+            <fieldset class="mode">
+              <legend>Which devices the chooser shows</legend>
+              <label class="option"><input type="radio" name="bt-mode" value="all" checked> All nearby devices</label>
+              <label class="option"><input type="radio" name="bt-mode" value="filter"> Only devices with the services listed below</label>
+            </fieldset>
+            <div class="field">
+              <label for="bt-extra">Extra service UUIDs (optional)</label>
+              <input id="bt-extra" type="text" autocomplete="off" spellcheck="false" placeholder="for example 180D, or a full UUID">
+              <p class="hint">Separate several with commas. A service that isn't listed can't be read after connecting.</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn primary" id="bt-choose">Choose a Bluetooth device</button>
+              <button type="button" class="btn ghost" id="bt-sample">Show a sample</button>
+            </div>
+            <div class="radar" id="bt-radar" hidden aria-hidden="true">
+              <div class="radar-scope">
+                <svg viewBox="0 0 200 200">
+                  <circle class="radar-ring outer" cx="100" cy="100" r="98"/>
+                  <circle class="radar-ring" cx="100" cy="100" r="66"/>
+                  <circle class="radar-ring" cx="100" cy="100" r="34"/>
+                  <path class="radar-cross" d="M100 2v196M2 100h196"/>
+                  <path class="radar-tick" d="M100 2v8M100 190v8M2 100h8M190 100h8M169.3 30.7l-4.2 4.2M30.7 169.3l4.2-4.2M30.7 30.7l4.2 4.2M169.3 169.3l-4.2-4.2"/>
+                  <circle class="radar-blip blip-a" cx="152" cy="70" r="4"/>
+                  <circle class="radar-blip blip-b" cx="86" cy="138" r="4"/>
+                  <circle class="radar-blip blip-c" cx="32" cy="61" r="4"/>
+                </svg>
+                <span class="radar-sweep"></span>
+              </div>
+              <p class="radar-label">Scanning · chooser open</p>
+            </div>
+            <p class="status" id="bt-status" role="status" aria-live="polite"></p>
+          </div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn primary" id="bt-choose">Choose a Bluetooth device</button>
-          <button type="button" class="btn ghost" id="bt-sample">Show a sample</button>
-        </div>
-        <div class="radar" id="bt-radar" hidden aria-hidden="true"><span></span><span></span><span></span><i></i></div>
-        <p class="status" id="bt-status" role="status" aria-live="polite"></p>
-      </div>
 
-      <div id="bt-result" class="result" hidden></div>
-      <div class="empty" id="bt-empty">
-        <p>Nothing chosen yet. Choose a device above, or show the sample to see what a result looks like.</p>
+        <div class="readout">
+          <div id="bt-result" class="result" hidden></div>
+          <div class="empty" id="bt-empty">
+            <svg class="empty-scope" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="16"/><path d="M32 2v12M32 50v12M2 32h12M50 32h12"/><rect x="30" y="30" width="4" height="4"/></svg>
+            <p class="empty-title">No signal</p>
+            <p>Nothing chosen yet. Choose a device, or show the sample to see what a result looks like.</p>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="panel" id="panel-usb" role="tabpanel" aria-labelledby="tab-usb" hidden>
-      <div class="card intro">
-        <h2>USB</h2>
-        <p>Choose a USB device to read its IDs, class, names and configurations. The device is read without being opened.</p>
-      </div>
-      <div class="card chooser">
-        <div class="actions">
-          <button type="button" class="btn primary" id="usb-choose">Choose a USB device</button>
-          <button type="button" class="btn ghost" id="usb-list">Show paired devices</button>
+      <div class="panel-grid">
+        <div class="console">
+          <div class="card intro">
+            <p class="kicker" aria-hidden="true">CH 02 · Universal serial bus</p>
+            <h2>USB</h2>
+            <p>Choose a USB device to read its IDs, class, names and configurations. The device is read without being opened.</p>
+          </div>
+          <div class="card chooser">
+            <div class="actions">
+              <button type="button" class="btn primary" id="usb-choose">Choose a USB device</button>
+              <button type="button" class="btn ghost" id="usb-list">Show paired devices</button>
+            </div>
+            <p class="status" id="usb-status" role="status" aria-live="polite"></p>
+            <ul class="paired" id="usb-paired"></ul>
+          </div>
         </div>
-        <p class="status" id="usb-status" role="status" aria-live="polite"></p>
-        <ul class="paired" id="usb-paired"></ul>
-      </div>
-      <div id="usb-result" class="result" hidden></div>
-      <div class="empty" id="usb-empty">
-        <p>No USB device chosen yet. Choose one above, or show the devices you have paired before.</p>
+        <div class="readout">
+          <div id="usb-result" class="result" hidden></div>
+          <div class="empty" id="usb-empty">
+            <svg class="empty-scope" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="16"/><path d="M32 2v12M32 50v12M2 32h12M50 32h12"/><rect x="30" y="30" width="4" height="4"/></svg>
+            <p class="empty-title">No device</p>
+            <p>No USB device chosen yet. Choose one, or show the devices you have paired before.</p>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="panel" id="panel-serial" role="tabpanel" aria-labelledby="tab-serial" hidden>
-      <div class="card intro">
-        <h2>Serial (optional)</h2>
-        <p>Lists the USB IDs of a serial port. The port is never opened.</p>
-        <p class="muted small" id="serial-note"></p>
-      </div>
-      <div class="card chooser">
-        <div class="actions">
-          <button type="button" class="btn primary" id="serial-choose">Choose a serial port</button>
+      <div class="panel-grid">
+        <div class="console">
+          <div class="card intro">
+            <p class="kicker" aria-hidden="true">CH 03 · Serial port</p>
+            <h2>Serial (optional)</h2>
+            <p>Lists the USB IDs of a serial port. The port is never opened.</p>
+            <p class="muted small readout-line" id="serial-note"></p>
+          </div>
+          <div class="card chooser">
+            <div class="actions">
+              <button type="button" class="btn primary" id="serial-choose">Choose a serial port</button>
+            </div>
+            <p class="status" id="serial-status" role="status" aria-live="polite"></p>
+          </div>
         </div>
-        <p class="status" id="serial-status" role="status" aria-live="polite"></p>
+        <div class="readout">
+          <div id="serial-result" class="result" hidden></div>
+        </div>
       </div>
-      <div id="serial-result" class="result" hidden></div>
     </section>
 
     <section class="panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log" hidden>
-      <div class="card intro">
-        <h2>Session log</h2>
-        <p>Every choice, connection and reading is recorded here, and kept on this computer until you clear it. Export it as JSON to keep a record.</p>
-        <p class="muted small" id="log-count"></p>
-      </div>
-      <div class="actions log-actions">
-        <button type="button" class="btn primary" id="log-export">Export as JSON</button>
-        <button type="button" class="btn ghost" id="log-clear">Clear log</button>
+      <div class="card intro log-intro">
+        <div>
+          <p class="kicker" aria-hidden="true">CH 04 · Event recorder</p>
+          <h2>Session log</h2>
+          <p>Every choice, connection and reading is recorded here, and kept on this computer until you clear it. Export it as JSON to keep a record.</p>
+          <p class="muted small readout-line" id="log-count"></p>
+        </div>
+        <div class="actions log-actions">
+          <button type="button" class="btn primary" id="log-export">Export as JSON</button>
+          <button type="button" class="btn ghost" id="log-clear">Clear log</button>
+        </div>
       </div>
       <p class="status" id="log-status" role="status" aria-live="polite"></p>
       <div class="empty" id="log-empty" hidden>
+        <svg class="empty-scope" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 16h48M8 32h48M8 48h30"/></svg>
+        <p class="empty-title">Recorder idle</p>
         <p>Nothing yet. Choose a device on the Bluetooth or USB tab and the steps will appear here.</p>
       </div>
       <ol class="log-list" id="log-list"></ol>

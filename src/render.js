@@ -133,33 +133,22 @@ export function renderTrack(ol, machine) {
   ol.setAttribute("aria-label", `Connection progress: ${STATE_LABELS[machine]}`);
 }
 
+/** Number of cells in the battery gauge. */
+const CELL_SEGMENTS = 10;
+
 /**
- * A ring that draws itself in from empty to the value.
+ * A segmented cell gauge. The lit segments switch on one after another, so the
+ * gauge charges up to the value. Decorative: the number next to it is the reading.
  * @param {number} level
  */
-function batteryRing(level) {
-  const r = 26;
-  const c = 2 * Math.PI * r;
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 64 64");
-  svg.setAttribute("class", "ring");
-  svg.setAttribute("aria-hidden", "true");
-  const track = document.createElementNS(ns, "circle");
-  track.setAttribute("class", "ring-track");
-  track.setAttribute("cx", "32");
-  track.setAttribute("cy", "32");
-  track.setAttribute("r", String(r));
-  const value = document.createElementNS(ns, "circle");
-  value.setAttribute("class", "ring-value");
-  value.setAttribute("cx", "32");
-  value.setAttribute("cy", "32");
-  value.setAttribute("r", String(r));
-  value.setAttribute("stroke-dasharray", String(c));
-  value.style.setProperty("stroke-dashoffset", String(c));
-  svg.append(track, value);
-  requestAnimationFrame(() => requestAnimationFrame(() => value.style.setProperty("stroke-dashoffset", String(c * (1 - level / 100)))));
-  return svg;
+function batteryCell(level) {
+  const clamped = Math.min(100, Math.max(0, level));
+  const lit = Math.max(clamped > 0 ? 1 : 0, Math.round((clamped / 100) * CELL_SEGMENTS));
+  return h("div", { class: "cell", attrs: { "aria-hidden": "true" } },
+    ...staggerItems(
+      Array.from({ length: CELL_SEGMENTS }, (_, i) => h("span", { class: "cell-seg", data: { on: i < lit ? "1" : "0" } })),
+    ),
+  );
 }
 
 /**
@@ -252,14 +241,24 @@ function serviceList(snap, loading) {
     );
     return h("li", { class: "svc" }, head, body);
   });
+  /** @param {string} role @param {string} unit @param {string} [after] */
+  const metric = (role, unit, after = "") =>
+    h("span", { class: "metric" },
+      h("span", { class: "num", data: { role }, text: "0" }),
+      h("span", { class: "metric-unit", text: ` ${unit}` }),
+      after ? h("span", { class: "visually-hidden", text: after }) : null,
+    );
   return h("div", {},
     h("p", { class: "summary" },
-      h("span", { class: "num", data: { role: "services" }, text: "0" }), " services, ",
-      h("span", { class: "num", data: { role: "chars" }, text: "0" }), " characteristics, ",
-      h("span", { class: "num", data: { role: "readable" }, text: "0" }), " readable",
-      totals.errors ? h("span", { class: "warn", text: `; ${totals.errors} could not be read` }) : null,
+      metric("services", "services", ", "),
+      metric("chars", "characteristics", ", "),
+      metric("readable", "readable"),
+      totals.errors ? h("span", { class: "metric metric-warn" }, h("span", { class: "visually-hidden", text: "; " }), `${totals.errors} could not be read`) : null,
     ),
-    h("ul", { class: "svc-list" }, ...staggerItems(items)),
+    h("div", { class: "schematic" },
+      h("p", { class: "gatt-root" }, h("span", { class: "gatt-node", attrs: { "aria-hidden": "true" } }), h("span", { text: "GATT server" })),
+      h("ul", { class: "svc-list" }, ...staggerItems(items)),
+    ),
   );
 }
 
@@ -280,10 +279,10 @@ export function renderBtCard(root, model) {
   const toneLabel = battery && battery.level !== null ? { good: "good", low: "getting low", critical: "critical", unknown: "unknown" }[batteryTone(battery.level)] : "";
   const batteryEl = battery && battery.level !== null
     ? h("div", { class: `battery tone-${batteryTone(battery.level)}` },
-        batteryRing(battery.level),
-        h("div", {},
-          h("p", { class: "battery-value" }, count(h("span", { class: "num", text: "0" }), battery.level), h("span", { text: "%" })),
-          h("p", { class: "small muted", text: `Battery: ${toneLabel}` }),
+        h("p", { class: "battery-label", text: `Battery: ${toneLabel}` }),
+        h("div", { class: "battery-row" },
+          batteryCell(battery.level),
+          h("p", { class: "battery-value" }, count(h("span", { class: "num", text: "0" }), battery.level), h("span", { class: "unit", text: "%" })),
         ),
       )
     : h("p", { class: "muted small", text: battery?.note ?? "Battery Level is read after connecting, where the device allows it." });

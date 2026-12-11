@@ -69,8 +69,11 @@ export function animateNumber(el, to, opts = {}) {
  */
 export function celebrate(opts = {}) {
   if (prefersReducedMotion()) return;
-  const { count = 70, duration = 1100 } = opts;
-  const colours = ["#4339C9", "#7C6CFF", "#2BB673", "#F5B642", "#FF7A90"];
+  const { count = 56, duration = 1100 } = opts;
+  // The theme's own signal colours, so the burst matches light and dark.
+  const css = getComputedStyle(document.documentElement);
+  const colours = ["--accent", "--signal", "--ink"].map((name) => css.getPropertyValue(name).trim()).filter(Boolean);
+  if (!colours.length) colours.push("currentColor");
   const canvas = document.createElement("canvas");
   canvas.className = "burst";
   canvas.setAttribute("aria-hidden", "true");
@@ -86,15 +89,16 @@ export function celebrate(opts = {}) {
 
   const cx = width / 2;
   const cy = height * 0.28;
+  // A lock-on: data streaks fly out from a reticle that opens around the centre.
   const parts = Array.from({ length: count }, (_, i) => {
-    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-    const speed = 4 + Math.random() * 6;
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+    const speed = 5 + Math.random() * 7;
     return {
       x: cx,
       y: cy,
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 2,
-      r: 3 + Math.random() * 3,
+      vy: Math.sin(angle) * speed,
+      len: 6 + Math.random() * 10,
       colour: colours[i % colours.length],
     };
   });
@@ -102,17 +106,31 @@ export function celebrate(opts = {}) {
   /** @param {number} now */
   const frame = (now) => {
     const t = now - start;
+    const k = Math.min(1, t / duration);
     ctx.clearRect(0, 0, width, height);
-    ctx.globalAlpha = Math.max(0, 1 - t / duration);
+    ctx.globalAlpha = Math.max(0, 1 - k);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = colours[0];
+    const r = 24 + easeOutCubic(k) * 90;
+    const arm = 14;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + sx * r, cy + sy * (r - arm));
+      ctx.lineTo(cx + sx * r, cy + sy * r);
+      ctx.lineTo(cx + sx * (r - arm), cy + sy * r);
+      ctx.stroke();
+    }
     for (const p of parts) {
-      p.vy += 0.22;
       p.x += p.vx;
       p.y += p.vy;
-      p.vx *= 0.99;
-      ctx.fillStyle = p.colour;
+      p.vx *= 0.95;
+      p.vy *= 0.95;
+      const speed = Math.hypot(p.vx, p.vy) || 1;
+      ctx.strokeStyle = p.colour;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - (p.vx / speed) * p.len, p.y - (p.vy / speed) * p.len);
+      ctx.stroke();
     }
     if (t < duration) requestAnimationFrame(frame);
     else canvas.remove();

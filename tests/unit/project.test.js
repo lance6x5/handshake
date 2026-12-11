@@ -107,7 +107,8 @@ test("every local file the page refers to exists", () => {
 
 test("the service worker precaches every file of the app shell", () => {
   const sw = read("sw.js");
-  const shell = [...sw.matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((s) => s.startsWith("src/") || /\.(html|css|svg|webmanifest)$/.test(s));
+  for (const f of walk("fonts")) assert.ok(sw.includes(`"${f}"`), `${f} is not in the offline shell`);
+  const shell = [...sw.matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((s) => s.startsWith("src/") || /\.(html|css|svg|webmanifest|woff2)$/.test(s));
   for (const f of shell) assert.ok(fs.existsSync(path.join(ROOT, f)), `missing ${f}`);
   for (const f of walk("src").filter((x) => x.endsWith(".js") && !x.startsWith("src/data/"))) {
     assert.ok(shell.includes(f), `${f} is not in the offline shell`);
@@ -175,6 +176,13 @@ test("text and controls meet WCAG AA contrast in light and dark themes", () => {
       ["muted on surface", token(body, "muted"), surface, 4.5],
       ["muted on surface-2", token(body, "muted"), surface2, 4.5],
       ["accent on surface", token(body, "accent"), surface, 4.5],
+      ["accent on surface-2", token(body, "accent"), surface2, 4.5],
+      ["signal on surface", token(body, "signal"), surface, 4.5],
+      ["signal on surface-2", token(body, "signal"), surface2, 4.5],
+      ["warn on surface-2", token(body, "warn"), surface2, 4.5],
+      ["ok on surface-2", token(body, "ok"), surface2, 4.5],
+      ["control borders on surface (non-text)", token(body, "line-strong"), surface, 3],
+      ["control borders on surface-2 (non-text)", token(body, "line-strong"), surface2, 3],
       ["accent-ink on accent", token(body, "accent-ink"), token(body, "accent"), 4.5],
       ["ok on surface", token(body, "ok"), surface, 4.5],
       ["warn on surface", token(body, "warn"), surface, 4.5],
@@ -193,5 +201,7 @@ test("the reduced-motion rule turns off loops and count-up motion", () => {
   assert.ok(start > 0);
   const rule = css.slice(start, css.indexOf("@media (max-width", start));
   assert.match(rule, /animation-iteration-count: 1 !important/);
-  assert.match(rule, /\.aurora \{\s*animation: none/);
+  // The radar sweep and its blips loop while the chooser is open; with reduced motion they stand still.
+  assert.match(rule, /\.radar-sweep \{\s*animation: none/);
+  assert.match(rule, /\.radar-blip \{\s*animation: none/);
 });

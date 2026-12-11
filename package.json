@@ -1,6 +1,6 @@
 {
   "name": "handshake",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Bluetooth and USB device inspector that runs in the browser.",

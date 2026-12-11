@@ -3,7 +3,7 @@
 // falling back to the cache. Every URL is relative to this file, so the app
 // works at the root of a site or under a sub-folder such as /handshake/.
 
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const CACHE = `handshake-${VERSION}`;
 const SHELL = [
   "./",
@@ -11,6 +11,12 @@ const SHELL = [
   "styles.css",
   "manifest.webmanifest",
   "icon.svg",
+  "fonts/exo-latin-400-normal.woff2",
+  "fonts/exo-latin-500-normal.woff2",
+  "fonts/exo-latin-700-normal.woff2",
+  "fonts/roboto-mono-latin-400-normal.woff2",
+  "fonts/roboto-mono-latin-500-normal.woff2",
+  "fonts/roboto-mono-latin-700-normal.woff2",
   "src/app.js",
   "src/version.js",
   "src/bluetooth.js",
